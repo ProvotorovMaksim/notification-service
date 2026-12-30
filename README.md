@@ -61,4 +61,4 @@ Public POST /notifications retired. main:app is liveness only. Run worker_v4.py 
 
 Offsets follow the SQLite Inbox commit. Bad data stops the consumer for review. Review an ambiguous send against Mailpit before any manual retry. Reconcile pending effects before rollback. The standalone new_leads adapter retains its group, requires TLS, explicit opt-in and separate credentials. Validate broker access and offsets before cutover. Revoke historical Telegram and proxy secrets outside Git. No history rewrite performed.
 
-Run python -m pytest test_effects.py. Five local tests passed with simulated delivery. Full Kafka → contact lookup → SMTP pending.
+Run python -m pytest test_effects.py. Five local tests passed with simulated delivery. An isolated Kafka probe replayed one Identity event 100 times, performed one authorized contact lookup and received one Mailpit ACK. Group rebalance and crash drills remain pending.

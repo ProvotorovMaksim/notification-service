@@ -85,7 +85,7 @@ def deliver(db, lookup, send):
 def contact(uid):
     with httpx.Client(base_url="https://identity:8443", trust_env=False,
                       verify=ssl.create_default_context(cafile="/ca.pem"), timeout=15) as client:
-        with open("/notification-secret") as secret:
+        with open(os.getenv("NOTIFICATION_SECRET_FILE", "/notification-secret")) as secret:
             grant = client.post("/oauth/token", data=dict(
                 client_id="notification", client_secret=secret.read().strip(),
                 grant_type="client_credentials", audience="identity", scope="identity:contact:read"))
