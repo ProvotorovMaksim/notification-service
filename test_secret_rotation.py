@@ -1,4 +1,6 @@
 import hashlib
+import os
+import threading
 
 import pytest
 
@@ -23,3 +25,28 @@ def test_rotation_refuses_unexpected_previous_value(tmp_path):
     path.chmod(0o600)
     with pytest.raises(RuntimeError):
         rotate(path, "new", "0" * 64)
+
+
+def test_rotation_refuses_symlink_secret(tmp_path):
+    target = tmp_path / "real"
+    target.write_text("old\n")
+    target.chmod(0o600)
+    path = tmp_path / "client-secret"
+    path.symlink_to(target)
+    with pytest.raises(PermissionError):
+        rotate(path, "new")
+
+
+def test_rotation_serializes_concurrent_callers(tmp_path):
+    path = tmp_path / "client-secret"
+    path.write_text("old\n")
+    path.chmod(0o600)
+    lock = path.with_name(path.name + ".lock")
+    fd = os.open(lock, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        import fcntl
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with pytest.raises(RuntimeError):
+            rotate(path, "new")
+    finally:
+        os.close(fd)
