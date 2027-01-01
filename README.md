@@ -55,3 +55,10 @@ curl -i http://localhost:8009/openapi.json
 TODO — описать свою роль, реализованные компоненты и принятые технические решения.
 
 [Технический обзор проекта](PROJECT_REVIEW.md)
+
+## Integration v4
+Public POST /notifications retired. main:app is liveness only. Run worker_v4.py with requirements-v4.txt, BILLING_TEST=yes, private durable /state, /ca.pem, /mail-ca and a mounted /notification-secret. Pre-seed notification-v4 offsets for billing.events.v1 and identity.events.v1 before starting. Never replay historical traffic without a decision on already delivered effects. One replica, internal synthetic network only. No live SMTP. The notification client needs identity:contact:read for audience identity. No address stored locally. Verification tokens stay in the separate Identity worker.
+
+Offsets follow the SQLite Inbox commit. Bad data stops the consumer for review. Review an ambiguous send against Mailpit before any manual retry. Reconcile pending effects before rollback. The standalone new_leads adapter retains its group, requires TLS, explicit opt-in and separate credentials. Validate broker access and offsets before cutover. Revoke historical Telegram and proxy secrets outside Git. No history rewrite performed.
+
+Run python -m pytest test_effects.py. Five local tests passed with simulated delivery. An isolated Kafka probe replayed one Identity event 100 times, performed one authorized contact lookup and received one Mailpit ACK. Group rebalance and crash drills remain pending.
