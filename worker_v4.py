@@ -10,7 +10,7 @@ def main():
         raise RuntimeError("integration only")
     os.umask(0o077)
     db = connect("/state/effects.db")
-    c = Consumer({"bootstrap.servers": "kafka:9092", "group.id": "notification-v4",
+    c = Consumer({"bootstrap.servers": os.environ.get("KAFKA_BROKER_URL", "kafka:9092"), "group.id": "notification-v4",
                   "auto.offset.reset": "error", "enable.auto.commit": False,
                   "enable.auto.offset.store": False})
     c.subscribe(["billing.events.v1", "identity.events.v1"])
